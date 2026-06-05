@@ -1,0 +1,137 @@
+{% extends "analyzer/base.html" %}
+{% block title %}ResumeIQ AI | Results{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-6xl px-5 py-8">
+  <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wide text-emerald-300">Analysis Results</p>
+      <h1 class="mt-2 text-3xl font-black text-white">ATS Match Report</h1>
+      <p class="mt-2 max-w-2xl text-sm text-zinc-400">{{ result.summary }}</p>
+    </div>
+    <a href="{% url 'analyzer:home' %}#analyzer" class="rounded-md border border-white/15 px-4 py-2 text-sm font-semibold text-zinc-100 hover:border-emerald-300">Run Another Analysis</a>
+  </div>
+
+  <div class="grid gap-5 lg:grid-cols-3">
+    <div class="score-card">
+      <span class="text-sm text-zinc-400">ATS Score</span>
+      <strong>{{ result.ats_score }}<small>/100</small></strong>
+      <div class="score-track"><span style="width: {{ result.ats_score }}%"></span></div>
+    </div>
+    <div class="score-card">
+      <span class="text-sm text-zinc-400">Skill Match</span>
+      <strong>{{ result.skill_match_percentage }}<small>%</small></strong>
+      <div class="score-track"><span style="width: {{ result.skill_match_percentage }}%"></span></div>
+    </div>
+    <div class="score-card">
+      <span class="text-sm text-zinc-400">Semantic Similarity</span>
+      <strong>{{ result.semantic_similarity }}<small>%</small></strong>
+      <div class="score-track"><span style="width: {{ result.semantic_similarity }}%"></span></div>
+    </div>
+  </div>
+
+  <div class="mt-5 rounded-lg border border-white/10 bg-zinc-900 p-5">
+    <h2 class="text-lg font-bold text-white">Score Explanation</h2>
+    <p class="mt-2 text-sm leading-6 text-zinc-300">{{ result.ats_explanation }}</p>
+  </div>
+
+  <div class="mt-5 grid gap-5 lg:grid-cols-2">
+    <section class="panel">
+      <h2>Candidate Info</h2>
+      <dl class="mt-4 grid gap-3 text-sm">
+        <div><dt>Name</dt><dd>{{ result.contact.name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ result.contact.email }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ result.contact.phone }}</dd></div>
+        <div><dt>Suggested Role</dt><dd>{{ result.career_path.role }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Skill Recommendation Engine</h2>
+      <p class="mt-2 text-sm text-zinc-400">Future learning focus based on the role gap.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% for skill in result.career_path.future_learning %}
+          <span class="tag tag-warn">{{ skill }}</span>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="mt-5 grid gap-5 lg:grid-cols-2">
+    <section class="panel">
+      <h2>Matched Skills</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% for skill in result.matched_skills %}
+          <span class="tag tag-good">{{ skill }}</span>
+        {% empty %}
+          <p class="text-sm text-zinc-400">No direct skill matches detected.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Missing Skills</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% for skill in result.missing_skills %}
+          <span class="tag tag-bad">{{ skill }}</span>
+        {% empty %}
+          <p class="text-sm text-zinc-400">No major missing skills detected.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <section class="panel mt-5">
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <h2>AI Resume Feedback</h2>
+      <span class="rounded bg-white/10 px-2 py-1 text-xs text-zinc-300">{{ result.suggestions.mode }}</span>
+    </div>
+    {% if result.suggestions.raw %}
+      <pre class="mt-4 whitespace-pre-wrap rounded-md bg-zinc-950 p-4 text-sm leading-6 text-zinc-300">{{ result.suggestions.raw }}</pre>
+    {% endif %}
+    <div class="mt-4 grid gap-4 lg:grid-cols-3">
+      <div>
+        <h3>Strengths</h3>
+        <ul>{% for item in result.suggestions.strengths %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>Weaknesses</h3>
+        <ul>{% for item in result.suggestions.weaknesses %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>Improvements</h3>
+        <ul>{% for item in result.suggestions.improvements %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mt-5">
+    <h2>AI Interview Question Generator</h2>
+    <div class="mt-4 grid gap-4 lg:grid-cols-3">
+      <div>
+        <h3>Technical</h3>
+        <ul>{% for item in result.interview_questions.technical %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>Project-Based</h3>
+        <ul>{% for item in result.interview_questions.project %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h3>Behavioral</h3>
+        <ul>{% for item in result.interview_questions.behavioral %}<li>{{ item }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-5 grid gap-5 lg:grid-cols-2">
+    <div class="panel">
+      <h2>Resume Excerpt</h2>
+      <p class="mt-3 text-sm leading-6 text-zinc-400">{{ resume_excerpt }}</p>
+    </div>
+    <div class="panel">
+      <h2>Job Description Excerpt</h2>
+      <p class="mt-3 text-sm leading-6 text-zinc-400">{{ job_excerpt }}</p>
+    </div>
+  </section>
+</section>
+{% endblock %}
